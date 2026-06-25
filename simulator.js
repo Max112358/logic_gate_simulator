@@ -38,15 +38,32 @@ function addNode(type) {
 }
 
 function stepSimulation() {
+  // 1. Pull-down behavior: Reset non-INPUT component inputs to false (OFF)
+  components.forEach((comp) => {
+    if (comp.type !== "INPUT") {
+      comp.inputs.fill(false);
+    }
+  });
+
+  // 2. Propagate signals across active connections
   connections.forEach((conn) => {
     const src = components.find((c) => c.id === conn.fromId);
     const dest = components.find((c) => c.id === conn.toId);
-    if (src && dest) dest.inputs[conn.inputIdx] = src.outputs[conn.outputIdx];
+    if (src && dest) {
+      dest.inputs[conn.inputIdx] = src.outputs[conn.outputIdx];
+    }
   });
+
+  // 3. Evaluate the logic states
   components.forEach((comp) => {
-    if (comp.type !== "INPUT" && comp.type !== "OUTPUT") comp.evaluate();
-    else if (comp.type === "OUTPUT") comp.outputs[0] = comp.inputs[0];
+    if (comp.type !== "INPUT" && comp.type !== "OUTPUT") {
+      comp.evaluate();
+    } else if (comp.type === "OUTPUT") {
+      comp.outputs[0] = comp.inputs[0];
+    }
   });
+
+  // 4. Update UI and cache draft state
   draw();
   setDirtyState(true);
   safeStorage.setItem(DRAFT_KEY, JSON.stringify(snapshotData()));
