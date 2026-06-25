@@ -137,6 +137,8 @@ function draw() {
     ctx.setLineDash([]);
   }
 
+  annotations.forEach((anno) => anno.draw(ctx));
+
   components.forEach((comp) => {
     ctx.fillStyle =
       comp.type === "INPUT" || comp.type === "OUTPUT" ? "#412285" : "#23395b";
@@ -191,6 +193,20 @@ canvas.addEventListener("mousedown", (e) => {
   const my = e.clientY - rect.top;
   if (e.button === 2) return;
 
+  console.log(`[Mouse Down] Canvas clicked at (${mx}, ${my})`);
+
+  // 1. Check Annotation Layer Interception
+  const annotationIntercepted = handleAnnotationMouseDown(mx, my);
+  console.log(
+    `[Mouse Down] Annotation Interception Status: ${annotationIntercepted}`,
+  );
+
+  if (annotationIntercepted) {
+    draw();
+    return;
+  }
+
+  // 2. Check Logic Components Selection
   for (let comp of components) {
     const pins = comp.getPinCoords();
     for (let i = 0; i < pins.outputs.length; i++) {
@@ -227,6 +243,13 @@ canvas.addEventListener("mousemove", (e) => {
   const rect = canvas.getBoundingClientRect();
   const mx = e.clientX - rect.left;
   const my = e.clientY - rect.top;
+
+  // 1. Intercept for Markup Annotations Layer
+  if (handleAnnotationMouseMove(mx, my)) {
+    draw();
+    return;
+  }
+
   if (selectedComponent) {
     const targetX = Math.round((mx - dragOffset.x) / 20) * 20;
     const targetY = Math.round((my - dragOffset.y) / 20) * 20;
@@ -247,6 +270,21 @@ canvas.addEventListener("mousemove", (e) => {
 });
 
 canvas.addEventListener("mouseup", (e) => {
+  console.log("[Mouse Up] Triggered");
+  handleAnnotationMouseUp();
+
+  if (selectedComponent) {
+    // If the mouse hasn't moved significantly, it counts as a static selection tap toggle!
+    if (!isMovingComponent && selectedComponent.type === "INPUT") {
+      selectedComponent.outputs[0] = !selectedComponent.outputs[0];
+      console.log(
+        `[Mouse Up] Toggling INPUT state to: ${selectedComponent.outputs[0]}`,
+      );
+    }
+    selectedComponent = null;
+    stepSimulation();
+  }
+
   if (drawingWire) {
     const rect = canvas.getBoundingClientRect();
     const mx = e.clientX - rect.left;
@@ -289,6 +327,12 @@ canvas.addEventListener("contextmenu", (e) => {
   const rect = canvas.getBoundingClientRect();
   const mx = e.clientX - rect.left;
   const my = e.clientY - rect.top;
+
+  // Intercept to check if we are removing an annotation markup element
+  if (handleAnnotationRightClick(mx, my)) {
+    stepSimulation();
+    return;
+  }
 
   // 1. Check if right-clicking directly along a Bézier connection curve
   for (let i = connections.length - 1; i >= 0; i--) {
@@ -358,6 +402,16 @@ canvas.addEventListener("contextmenu", (e) => {
     }
   }
   stepSimulation();
+});
+
+canvas.addEventListener("dblclick", (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+
+  if (handleAnnotationDoubleClick(mx, my)) {
+    stepSimulation();
+  }
 });
 
 function clearCanvas() {

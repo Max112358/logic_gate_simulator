@@ -87,6 +87,18 @@ function snapshotData() {
       outputs: c.outputs,
     })),
     connections,
+    annotations: annotations.map((a) => ({
+      type: a.type,
+      x: a.x,
+      y: a.y,
+      width: a.width,
+      height: a.height,
+      text: a.text,
+      color: a.color,
+      fontSize: a.fontSize,
+      targetX: a.targetX,
+      targetY: a.targetY,
+    })),
   };
 }
 
@@ -101,5 +113,14 @@ function loadSnapshotData(data) {
   });
   connections = data.connections;
   nextId = data.nextId || 1;
+  // Rehydrate annotations data arrays safely
+  annotations = [];
+  if (data.annotations) {
+    data.annotations.forEach((a) => {
+      const anno = new Annotation(a.type, a.x, a.y);
+      Object.assign(anno, a);
+      annotations.push(anno);
+    });
+  }
   return true;
 }

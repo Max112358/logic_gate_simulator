@@ -23,6 +23,28 @@
       <button id="btn-fast" onclick="startSim(0)">Run (Fast)</button>
       <button id="btn-stop" class="active" onclick="stopSim()">Stop</button>
       |
+      <button
+        class="gate-btn"
+        style="background-color: #7209b7"
+        onclick="addAnnotation('BOX')"
+      >
+        + Border Box
+      </button>
+      <button
+        class="gate-btn"
+        style="background-color: #3a0ca3"
+        onclick="addAnnotation('TEXT')"
+      >
+        + Text Label
+      </button>
+      <button
+        class="gate-btn"
+        style="background-color: #4361ee"
+        onclick="addAnnotation('ARROW')"
+      >
+        + Arrow Pointer
+      </button>
+      |
       <div class="storage-section">
         <span style="font-size: 12px; color: #aaa">Circuits:</span>
         <select id="circuit-select" onchange="switchCircuit()"></select>
@@ -81,6 +103,7 @@
 
     <script src="circuitEngine.js"></script>
     <script src="storage.js"></script>
+    <script src="annotations.js"></script>
     <script src="simulator.js"></script>
   </body>
 </html>
