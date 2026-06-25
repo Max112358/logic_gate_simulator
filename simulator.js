@@ -272,6 +272,59 @@ canvas.addEventListener("contextmenu", (e) => {
   const rect = canvas.getBoundingClientRect();
   const mx = e.clientX - rect.left;
   const my = e.clientY - rect.top;
+
+  // 1. Check if right-clicking directly along a Bézier connection curve
+  for (let i = connections.length - 1; i >= 0; i--) {
+    const conn = connections[i];
+    const src = components.find((c) => c.id === conn.fromId);
+    const dest = components.find((c) => c.id === conn.toId);
+
+    if (src && dest) {
+      const srcPin = src.getPinCoords().outputs[conn.outputIdx];
+      const destPin = dest.getPinCoords().inputs[conn.inputIdx];
+
+      // Control points matching your draw() function's bezierCurveTo layout
+      const cp1x = srcPin.x + 40;
+      const cp1y = srcPin.y;
+      const cp2x = destPin.x - 40;
+      const cp2y = destPin.y;
+
+      // Sample 10 points along the cubic bezier curve for high precision hit detection
+      let hitDetected = false;
+      const steps = 10;
+
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const mt = 1 - t;
+
+        // Cubic Bézier formula explicitly matching the canvas draw calculation
+        const bx =
+          mt * mt * mt * srcPin.x +
+          3 * mt * mt * t * cp1x +
+          3 * mt * t * t * cp2x +
+          t * t * t * destPin.x;
+        const by =
+          mt * mt * mt * srcPin.y +
+          3 * mt * mt * t * cp1y +
+          3 * mt * t * t * cp2y +
+          t * t * t * destPin.y;
+
+        // If the right-click is within 8 pixels of any sampled point along the curve
+        if (Math.hypot(mx - bx, my - by) < 8) {
+          hitDetected = true;
+          break;
+        }
+      }
+
+      if (hitDetected) {
+        connections.splice(i, 1);
+        stepSimulation();
+        return; // Terminate cleanly so we don't also delete a background component
+      }
+    }
+  }
+
+  // 2. Fallback: Check if right-clicking a component body to delete the component
   for (let i = components.length - 1; i >= 0; i--) {
     const comp = components[i];
     if (
