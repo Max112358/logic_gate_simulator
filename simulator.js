@@ -460,3 +460,7 @@ if (activeId === "__draft") {
 updateDropdownMenu();
 setDirtyState(false);
 draw();
+
+// --- ADD THIS TO AUTO-RUN ON STARTUP ---
+// Starts the engine in "Fast" mode by default. Change to 1000 if you want 1 Hz.
+startSim(0);
