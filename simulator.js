@@ -417,6 +417,7 @@ canvas.addEventListener("dblclick", (e) => {
 function clearCanvas() {
   components = [];
   connections = [];
+  annotations = [];
   nextId = 1;
   stepSimulation();
   setDirtyState(true);
